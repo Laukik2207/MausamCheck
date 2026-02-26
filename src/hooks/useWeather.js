@@ -1,12 +1,13 @@
 import { useState, useCallback } from 'react';
 import { weatherApi } from '../services/api';
 import { getFromCache, setInCache } from '../utils/cache';
+import axios from 'axios';
 
 export function useWeather() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
-    const getWeather = useCallback(async (lat, lon) => {
+    const getWeather = useCallback(async (lat, lon, signal) => {
         if (lat === undefined || lon === undefined) return null;
 
         // We fetch current weather and forecast in parallel
@@ -28,8 +29,8 @@ export function useWeather() {
 
             // Fetch both current weather and 5-day forecast
             const [currentRes, forecastRes] = await Promise.all([
-                weatherApi.get(`/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`),
-                weatherApi.get(`/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`)
+                weatherApi.get(`/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`, { signal }),
+                weatherApi.get(`/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`, { signal })
             ]);
 
             const result = {
@@ -41,6 +42,10 @@ export function useWeather() {
             setLoading(false);
             return result;
         } catch (err) {
+            if (axios.isCancel(err)) {
+                console.log('Weather request cancelled');
+                return null;
+            }
             console.error('Weather fetching error:', err);
             setError(err.response?.data?.message || err.message || 'Failed to fetch weather data');
             setLoading(false);

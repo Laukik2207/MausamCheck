@@ -1,38 +1,56 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #ffffff;
-  --color-foreground: #020817;
-  --color-muted: #f1f5f9;
-  --color-muted-foreground: #64748b;
-  --color-primary: #3b82f6;
-  --color-primary-foreground: #ffffff;
-  --color-secondary: #f1f5f9;
-  --color-secondary-foreground: #0f172a;
-  --color-destructive: #ef4444;
-  --color-destructive-foreground: #ffffff;
-  --color-border: #e2e8f0;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
 }
 
 @layer base {
   :root {
-    --background: #ffffff;
-    --foreground: #020817;
-    --muted: #f1f5f9;
-    --muted-foreground: #64748b;
-    --border: #e2e8f0;
-    --glass-bg: rgba(255, 255, 255, 0.4);
-    --glass-border: rgba(255, 255, 255, 0.4);
+    --background: #e0f2fe;
+    /* Light sky blue */
+    --background-gradient: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    --text-primary: #0f172a;
+    --text-secondary: #1e293b;
+    --text-muted: #475569;
+    --primary: #0284c7;
+    /* Deepened from #0ea5e9 for accessibility */
+    --primary-foreground: #ffffff;
+    --border: rgba(255, 255, 255, 0.3);
+
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(0, 0, 0, 0.05);
+    /* Subtle dark border in light mode */
+    --glass-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    --glass-blur: blur(4px);
+    --glow: 0 0 40px rgba(255, 255, 255, 0.8);
   }
 
   .dark {
-    --background: #020817;
-    --foreground: #f8fafc;
-    --muted: #1e293b;
-    --muted-foreground: #94a3b8;
-    --border: #1e293b;
-    --glass-bg: rgba(0, 0, 0, 0.4);
-    --glass-border: rgba(255, 255, 255, 0.1);
+    --background: #020617;
+    /* Deep navy */
+    --background-gradient: linear-gradient(135deg, #020617 0%, #0f172a 100%);
+    --text-primary: #ffffff;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-foreground: #0f172a;
+    --border: rgba(255, 255, 255, 0.1);
+
+    --glass-bg: rgba(255, 255, 255, 0.06);
+    /* 30, 41, 59 equivalent adjusted for backdrop-filter context */
+    --glass-border: rgba(255, 255, 255, 0.05);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    --glass-blur: blur(16px);
+    --glow: none;
   }
 }
 
@@ -42,19 +60,90 @@
   }
 
   body {
-    background-color: var(--background);
-    color: var(--foreground);
+    background: var(--background-gradient);
+    color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    transition: background 0.4s ease, color 0.4s ease;
   }
 }
 
 @layer utilities {
   .glass {
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     background-color: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--glass-shadow);
+    transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, backdrop-filter 0.4s ease;
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    /* Hardware acceleration */
+  }
+
+  .glass-glow {
+    box-shadow: var(--glow);
+  }
+
+  /* Day/Night toggle animations */
+  .sun-icon {
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+  }
+
+  .moon-icon {
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+    transform: rotate(-90deg);
+  }
+
+  .dark .sun-icon {
+    transform: rotate(90deg) scale(0);
+    opacity: 0;
+  }
+
+  .dark .moon-icon {
+    transform: rotate(0) scale(1);
+    opacity: 1;
+  }
+
+  .light .sun-icon {
+    transform: rotate(0) scale(1);
+    opacity: 1;
+  }
+
+  .light .moon-icon {
+    transform: rotate(-90deg) scale(0);
+    opacity: 0;
+  }
+
+  /* Star background for night mode */
+  .stars-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    will-change: opacity;
+    transform: translateZ(0);
+    /* Hardware acceleration */
+    transition: opacity 0.8s ease;
+    background-image:
+      radial-gradient(1px 1px at 20px 30px, #ffffff, rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 40px 70px, #ffffff, rgba(0, 0, 0, 0)),
+      radial-gradient(1.5px 1.5px at 50px 160px, #ffffff, rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 90px 40px, #ffffff, rgba(0, 0, 0, 0)),
+      radial-gradient(2px 2px at 130px 80px, #ffffff, rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 160px 120px, #ffffff, rgba(0, 0, 0, 0));
+    background-repeat: repeat;
+    background-size: 200px 200px;
+  }
+
+  .dark .stars-bg {
+    opacity: 0.8;
   }
 }

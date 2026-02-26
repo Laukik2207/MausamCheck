@@ -1,12 +1,13 @@
 import { useState, useCallback } from 'react';
 import { weatherApi } from '../services/api';
 import { getFromCache, setInCache } from '../utils/cache';
+import axios from 'axios';
 
 export function useGeocode() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
-    const getCoordinates = useCallback(async (cityName) => {
+    const getCoordinates = useCallback(async (cityName, signal) => {
         if (!cityName || cityName.trim() === '') return null;
 
         const query = cityName.trim();
@@ -30,7 +31,7 @@ export function useGeocode() {
             // Using OpenWeatherMap's Geocoding API instead of maps.co
             const url = `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(query)}&limit=1&appid=${apiKey}`;
 
-            const response = await weatherApi.get(url);
+            const response = await weatherApi.get(url, { signal });
 
             if (response.data && response.data.length > 0) {
                 // Take the first result
@@ -48,6 +49,10 @@ export function useGeocode() {
                 throw new Error('City not found');
             }
         } catch (err) {
+            if (axios.isCancel(err)) {
+                console.log('Geocode request cancelled');
+                return null;
+            }
             console.error('Geocode error:', err);
             // Determine if it is a 401 error
             if (err.response && err.response.status === 401) {

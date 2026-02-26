@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, memo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -57,7 +57,7 @@ function ChangeView({ center, zoom }) {
     return null;
 }
 
-export function CityMap({ lat, lon, city, aqiData, className }) {
+function CityMapBase({ lat, lon, city, aqiData, className }) {
     const parsedLat = parseFloat(lat);
     const parsedLon = parseFloat(lon);
 
@@ -106,3 +106,11 @@ export function CityMap({ lat, lon, city, aqiData, className }) {
         </Card>
     );
 }
+
+// Map only needs to re-render if coordinates change or new AQI data arrives
+export const CityMap = memo(CityMapBase, (prevProps, nextProps) => {
+    if (prevProps.lat !== nextProps.lat) return false;
+    if (prevProps.lon !== nextProps.lon) return false;
+    if (prevProps.aqiData?.current?.time !== nextProps.aqiData?.current?.time) return false;
+    return true;
+});

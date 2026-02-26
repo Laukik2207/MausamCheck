@@ -11,8 +11,6 @@ export const aqiColorScale = {
     6: { color: 'bg-rose-900', text: 'text-rose-900', label: 'Hazardous' },
 };
 
-// Open-Meteo European AQI maps mostly to 1-6 scale though sometimes it outputs actual AQI values.
-// Depending on standard we map. Here we support generic AQI values mapping to standards.
 export function getAQILevel(aqi) {
     if (aqi <= 50) return 1;
     if (aqi <= 100) return 2;
@@ -25,18 +23,19 @@ export function getAQILevel(aqi) {
 export function AQIIndicator({ data, className }) {
     if (!data || !data.current) return null;
 
-    // Using US AQI if available, otherwise European AQI
     const aqiValue = data.current.us_aqi || data.current.european_aqi || 0;
-    // Fallback to determine level based on standard PM2.5 or provided AQI
     const levelIndex = getAQILevel(aqiValue);
     const aqiDetails = aqiColorScale[levelIndex] || aqiColorScale[1];
 
     return (
-        <Card className={cn("overflow-hidden border-t-4", aqiDetails.color.replace('bg-', 'border-'), className)}>
+        <Card
+            key={aqiValue} // Force remount on data change to trigger animation
+            className={cn("overflow-hidden border-t-4 glass animate-in fade-in zoom-in-95 duration-500", aqiDetails.color.replace('bg-', 'border-'), className)}
+        >
             <CardContent className="p-6">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                     <div className="flex items-center gap-4">
-                        <div className={cn("w-20 h-20 rounded-full flex items-center justify-center text-3xl font-black shadow-lg text-white", aqiDetails.color)}>
+                        <div className={cn("w-20 h-20 rounded-full flex items-center justify-center text-3xl font-black shadow-lg text-white transition-all duration-700 hover:scale-105", aqiDetails.color)}>
                             {Math.round(aqiValue)}
                         </div>
                         <div>
@@ -46,13 +45,13 @@ export function AQIIndicator({ data, className }) {
                     </div>
 
                     <div className="w-full md:w-auto grid grid-cols-2 gap-4">
-                        <div className="p-3 bg-white/5 dark:bg-black/20 rounded-xl">
+                        <div className="p-3 bg-white/40 dark:bg-black/40 rounded-xl backdrop-blur-md shadow-inner border border-white/20">
                             <p className="text-xs text-muted-foreground">PM2.5</p>
-                            <p className="font-semibold">{data.current.pm2_5} <span className="text-xs font-normal">µg/m³</span></p>
+                            <p className="font-semibold">{data.current.pm2_5} <span className="text-xs font-normal opacity-70">µg/m³</span></p>
                         </div>
-                        <div className="p-3 bg-white/5 dark:bg-black/20 rounded-xl">
+                        <div className="p-3 bg-white/40 dark:bg-black/40 rounded-xl backdrop-blur-md shadow-inner border border-white/20">
                             <p className="text-xs text-muted-foreground">PM10</p>
-                            <p className="font-semibold">{data.current.pm10} <span className="text-xs font-normal">µg/m³</span></p>
+                            <p className="font-semibold">{data.current.pm10} <span className="text-xs font-normal opacity-70">µg/m³</span></p>
                         </div>
                     </div>
                 </div>

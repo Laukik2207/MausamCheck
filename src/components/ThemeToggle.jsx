@@ -1,23 +1,20 @@
 import { Sun, Moon } from 'lucide-react';
-import { useDarkMode } from '../hooks/useDarkMode';
+import { useTheme } from '../context/ThemeContext';
 import { Button } from './ui/Button';
 
 export function ThemeToggle() {
-    const { isDarkMode, toggleDarkMode } = useDarkMode();
+    const { theme, toggleTheme } = useTheme();
 
     return (
         <Button
             variant="ghost"
             size="icon"
-            onClick={toggleDarkMode}
-            className="rounded-full w-10 h-10 glass hover:bg-white/20 dark:hover:bg-black/20"
+            onClick={toggleTheme}
+            className="rounded-full w-10 h-10 glass bg-white/50 dark:bg-black/20 hover:bg-white/80 dark:hover:bg-black/40 relative overflow-hidden flex items-center justify-center transition-colors duration-300 shadow-sm"
             aria-label="Toggle theme"
         >
-            {isDarkMode ? (
-                <Sun className="h-[1.2rem] w-[1.2rem] text-yellow-400 transition-all" />
-            ) : (
-                <Moon className="h-[1.2rem] w-[1.2rem] text-slate-700 transition-all" />
-            )}
+            <Sun className="sun-icon absolute h-[1.3rem] w-[1.3rem] text-[#b45309]" /> {/* Darker orange for light mode a11y */}
+            <Moon className="moon-icon absolute h-[1.2rem] w-[1.2rem] text-slate-200" />
             <span className="sr-only">Toggle theme</span>
         </Button>
     );

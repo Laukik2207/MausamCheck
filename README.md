@@ -1,69 +1,53 @@
-# Weather & Air Quality Analytics Dashboard
+# MausamCheck - Weather & Air Quality Intelligence Platform
 
-A modern, scalable React dashboard that provides detailed weather, 5-day forecasts, and air quality information for any city in the world. Features a sleek glassmorphism UI, a comparison mode for cities, and interactive visualizations using Recharts and Leaflet.
+A modern, glassmorphic analytics platform providing real-time weather, 5-day forecasts, and detailed air quality insights.
 
-## 🚀 Features
+## Features
 
-- **Real-Time Data**: Get current weather, 5-day forecasts, and precise Air Quality Index (AQI) with pollutant breakdown (PM2.5, PM10).
-- **Comparison Mode**: Compare weather and air quality for two different cities side-by-side.
-- **Interactive Visualizations**: View 24-hour temperature, humidity, and AQI trends.
-- **Map Integration**: Dynamic leaflet map displaying the city location with color-coded AQI markers.
-- **Health Recommendations**: Get actionable health alerts based on current air quality.
-- **Dark/Light Mode**: Full theming support.
-- **Local Storage**: Remembers your recently searched cities.
-- **Debounced Search**: Smooth API queries while typing.
+- **Real-time Weather & Forecast**: Integration with OpenWeatherMap.
+- **Air Quality Analytics**: PM2.5, PM10, and European/US AQI via Open-Meteo.
+- **Comparison Mode**: Compare weather and AQI between two different cities side-by-side.
+- **Dynamic Theming**: Smart Day/Night cycle with animated transitions and backgrounds based on current time/weather.
+- **Glassmorphism UI**: Premium, modern interface built with Tailwind CSS.
+- **Responsive**: Fully mobile-first design.
 
-## ✨ Tech Stack
+## Tech Stack
 
-- **Framework**: React 19 + Vite
-- **Styling**: Tailwind CSS v4, Lucide React
+- **Framework**: React 18 / Vite
+- **Styling**: Tailwind CSS
+- **Routing**: React Router v6
 - **Data Fetching**: Axios
 - **Charts**: Recharts
-- **Mapping**: React-Leaflet
-- **APIs**:
-  - OpenWeatherMap (Weather & Forecast)
-  - Open-Meteo API (Air Quality)
-  - Geocode.maps.co (Geocoding)
+- **Icons**: Lucide React
 
-## 📦 Getting Started
+## Local Development
 
-### 1. Clone & Install
-Ensure you have Node.js installed.
-```bash
-npm install
-```
+1. Clone the repository natively.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Set up environment variables:
+   Copy `.env.example` to `.env` and configure your API keys.
+   ```bash
+   VITE_OPENWEATHER_API_KEY="your_api_key_here"
+   ```
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
 
-### 2. Configure Environment Variables
-Rename `.env.example` to `.env.local` and add your API keys.
-```env
-VITE_OPENWEATHER_API_KEY=your_openweather_api_key_here
-VITE_GEOCODE_API_KEY=your_geocode_api_key_here
-```
-*(Note: Geocode.maps.co works without an API key with strict rate limits. Get an API key for better performance and reliability. Open-Meteo AQI is free and requires no key.)*
+## API Keys Required
 
-### 3. Run Development Server
-```bash
-npm run dev
-```
+1. **OpenWeatherMap API Key**: Needed for current weather and 5-day forecasts. Get it from [openweathermap.org](https://openweathermap.org/api).
+2. **Open-Meteo API**: Used for Air Quality (No key required for standard usage).
+3. **Geocode maps.co**: Used for city name to lat/lon resolution (No key required for standard usage).
 
-### 4. Build for Production
-To build the app for production (e.g., Vercel deployment):
-```bash
-npm run build
-```
+## Deployment (Vercel)
 
-## 📂 Project Architecture
+This application is ready to be deployed on Vercel.
 
-- `/components/ui`: Reusable primitive components (Cards, Buttons, Inputs, Skeletons)
-- `/components/weather`: Current weather and forecast displays
-- `/components/aqi`: AQI indicators and health warnings
-- `/components/charts`: Recharts trend visualizations
-- `/components/map`: Leaflet map components
-- `/hooks`: Custom React hooks (`useWeather`, `useAQI`, `useGeocode`, `useLocalStorage`, `useDarkMode`)
-- `/services`: Axios instance configurations
-- `/utils`: Common utilities and formatters
-- `/pages`: Main routed views (Dashboard, Comparison)
-
-## 🚀 Deployment
-
-This Vite project is fully ready to be deployed on platforms like Vercel or Netlify. Just ensure that the environment variables (`VITE_OPENWEATHER_API_KEY`, etc.) are configured in the deployment platform's dashboard.
+1. Push your code to a GitHub repository.
+2. Import the project into Vercel.
+3. Add the `VITE_OPENWEATHER_API_KEY` to the Environment Variables in the Vercel project settings.
+4. Deploy! Vite configuration takes care of the automated build process (`npm run build`).

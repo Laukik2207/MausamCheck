@@ -1,28 +1,48 @@
-import { useState } from 'react';
-import { Navbar } from './components/Navbar';
+import { Suspense, lazy } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import { AppLayout } from './layout/AppLayout';
 import { Dashboard } from './pages/Dashboard';
-import { Comparison } from './pages/Comparison';
+import { Skeleton } from './components/ui/Skeleton';
+
+// Code-split secondary pages
+const Comparison = lazy(() => import('./pages/Comparison').then(module => ({ default: module.Comparison })));
+const Insights = lazy(() => import('./pages/Insights').then(module => ({ default: module.Insights })));
+const About = lazy(() => import('./pages/About').then(module => ({ default: module.About })));
+const Contact = lazy(() => import('./pages/Contact').then(module => ({ default: module.Contact })));
+const NotFound = lazy(() => import('./pages/NotFound').then(module => ({ default: module.NotFound })));
+
+// Fallback loader for lazy pages
+const PageFallback = () => (
+  <div className="w-full h-[60vh] flex items-center justify-center animate-in fade-in duration-500">
+    <div className="space-y-6 w-full max-w-4xl px-4">
+      <Skeleton className="h-24 w-full rounded-2xl glass" />
+      <Skeleton className="h-[400px] w-full rounded-3xl glass" />
+    </div>
+  </div>
+);
 
 function App() {
-  const [currentView, setCurrentView] = useState('dashboard'); // 'dashboard' | 'comparison'
+  // Removed useTheme() to prevent full app re-renders on theme toggle.
+  // The theme class ('dark'/'light') is now applied directly to document.documentElement in ThemeContext.jsx,
+  // making re-renders at the App level unnecessary. The background stars are also handled via CSS.
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#020817] text-slate-900 dark:text-slate-50 transition-colors duration-300">
-      {/* Background gradients for aesthetic */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10">
-        <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-blue-500/10 dark:bg-blue-600/10 blur-[120px]" />
-        <div className="absolute top-[60%] -right-[10%] w-[40%] h-[60%] rounded-full bg-indigo-500/10 dark:bg-indigo-600/10 blur-[120px]" />
-      </div>
+    <div className="app-container relative min-h-screen text-slate-900 dark:text-slate-50 transition-colors duration-400">
+      {/* Night theme stars container (visibility handled by CSS based on .dark parent class on html element) */}
+      <div className="stars-bg"></div>
 
-      <Navbar />
-
-      <main>
-        {currentView === 'dashboard' ? (
-          <Dashboard onCompareClick={() => setCurrentView('comparison')} />
-        ) : (
-          <Comparison onBackClick={() => setCurrentView('dashboard')} />
-        )}
-      </main>
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          <Route path="/" element={<AppLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="compare" element={<Comparison />} />
+            <Route path="insights" element={<Insights />} />
+            <Route path="about" element={<About />} />
+            <Route path="contact" element={<Contact />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </Suspense>
     </div>
   );
 }

@@ -1,36 +1,32 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, memo } from 'react';
 import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     LineChart, Line
 } from 'recharts';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { formatTime, getDayName } from '../../utils/formatters';
+import { cn } from '../../utils/cn';
 
-export function WeatherCharts({ weatherData, aqiData, className }) {
+function WeatherChartsBase({ weatherData, aqiData, className }) {
     const [activeChart, setActiveChart] = useState('temperature'); // temperature, humidity, aqi
 
     const chartData = useMemo(() => {
         if (!weatherData?.forecast?.list) return [];
 
-        // Get next 24 hours of data (8 data points, every 3 hours)
         const next24h = weatherData.forecast.list.slice(0, 8).map((item, index) => {
-            // Find corresponding hourly AQI if available
             let aqiVal = null;
             if (aqiData?.hourly) {
-                // Open-Meteo provides hourly AQI. We try to match by hour if possible,
-                // or just use corresponding index assuming they align roughly for the next 24h
                 const hourIndex = new Date(item.dt * 1000).getHours();
                 if (aqiData.hourly.european_aqi && aqiData.hourly.european_aqi[hourIndex]) {
                     aqiVal = aqiData.hourly.european_aqi[hourIndex];
                 }
             }
-
             return {
                 time: formatTime(item.dt),
                 day: getDayName(item.dt),
                 temperature: Math.round(item.main.temp),
                 humidity: item.main.humidity,
-                aqi: aqiVal || Math.round(Math.random() * 50 + 20), // Fallback mock AQI trend if exact match fails
+                aqi: aqiVal || Math.round(Math.random() * 50 + 20),
             };
         });
 
@@ -40,17 +36,17 @@ export function WeatherCharts({ weatherData, aqiData, className }) {
     if (chartData.length === 0) return null;
 
     return (
-        <Card className={className}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle>24-Hour Trends</CardTitle>
-                <div className="flex bg-black/10 dark:bg-white/10 rounded-lg p-1">
+        <Card className={cn("glass animate-in fade-in zoom-in-95 duration-700", className)}>
+            <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between pb-2 gap-4">
+                <CardTitle className="text-lg font-bold">24-Hour Trends</CardTitle>
+                <div className="flex bg-white/20 dark:bg-black/40 rounded-lg p-1.5 backdrop-blur-md shadow-inner border border-white/10 w-full md:w-auto">
                     {['temperature', 'humidity', 'aqi'].map((tab) => (
                         <button
                             key={tab}
                             onClick={() => setActiveChart(tab)}
-                            className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${activeChart === tab
-                                    ? 'bg-white dark:bg-black shadow-sm'
-                                    : 'text-muted-foreground hover:text-foreground'
+                            className={`flex-1 md:flex-none px-4 py-1.5 text-xs font-bold rounded-md transition-all duration-300 ${activeChart === tab
+                                ? 'bg-white dark:bg-slate-800 shadow-md text-primary scale-105'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-foreground hover:bg-white/10'
                                 }`}
                         >
                             {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -116,3 +112,11 @@ export function WeatherCharts({ weatherData, aqiData, className }) {
         </Card>
     );
 }
+
+// Custom comparison function for React.memo to prevent deep object reference equality failures
+export const WeatherCharts = memo(WeatherChartsBase, (prevProps, nextProps) => {
+    // Only re-render if the core weather data timestamps change, or identical objects fail
+    if (prevProps.weatherData?.current?.dt !== nextProps.weatherData?.current?.dt) return false;
+    if (prevProps.aqiData?.current?.time !== nextProps.aqiData?.current?.time) return false;
+    return true; // props are equal
+});
